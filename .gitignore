@@ -1,0 +1,24 @@
+# Gradle / 构建产物
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 本机路径（Android Studio 自动生成，含你的 SDK 位置）
+local.properties
+
+# 签名材料：绝对不要提交
+keystore.jks
+keystore.properties
+*.jks
+*.keystore
+
+# IDE
+*.iml
+.idea/
+
+# 打包产物
+*.apk
+*.aab
+*.zip

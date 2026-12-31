@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 读取本地签名配置（不入库）。缺省时构建不签名，见 README「自己打包」。
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+android {
+    namespace 'com.tunelab.musictag'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.tunelab.musictag"
+        minSdk 21
+        // 想上 Android 17（API 37）时，把 compileSdk 和 targetSdk 一起改成 37，
+        // 并在 SDK Manager 里装好对应的预览版平台；AGP 版本也要跟着升级。
+        targetSdk 37
+        versionCode 41
+        versionName "1.1.7_270129"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile rootProject.file(keystoreProperties['storeFile'] ?: 'keystore.jks')
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // 有本地签名文件时，调试包用同一把钥匙，方便和正式包互相覆盖
+            if (keystorePropertiesFile.exists()) signingConfig signingConfigs.release
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystorePropertiesFile.exists()) signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildToolsVersion "34.0.0"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // 本项目刻意不依赖 AndroidX / Material，只用系统控件
+}

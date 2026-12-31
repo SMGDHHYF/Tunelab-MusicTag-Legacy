@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 浅色 -->
+    <color name="bg">#F4F5F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="card">#FFFFFF</color>
+    <color name="card_alt">#EEF0F5</color>
+    <color name="field">#F1F2F6</color>
+    <color name="divider">#E3E6ED</color>
+    <color name="primary">#2F6BE0</color>
+    <color name="primary_dark">#2559BE</color>
+    <color name="primary_soft">#E7EEFD</color>
+    <color name="accent">#E8437C</color>
+    <color name="accent_dark">#C73368</color>
+    <color name="text_primary">#16181D</color>
+    <color name="text_secondary">#5C6472</color>
+    <color name="text_hint">#98A0AE</color>
+    <color name="warn">#D96A38</color>
+    <color name="icon">#2B2F38</color>
+    <color name="ripple">#14000000</color>
+</resources>
