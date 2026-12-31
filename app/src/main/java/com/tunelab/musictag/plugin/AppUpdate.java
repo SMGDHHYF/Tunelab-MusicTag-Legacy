@@ -73,9 +73,7 @@ public final class AppUpdate {
             r.notes = o.optString("body", "");
             r.pageUrl = o.optString("html_url", "");
 
-            int remoteCode = parseCode(r.tag);
-            if (remoteCode <= 0) remoteCode = parseCode(r.name);
-            r.newer = remoteCode > currentCode;
+            r.newer = isNewer(r.tag, r.name, current, currentCode);
 
             JSONArray assets = o.optJSONArray("assets");
             if (assets != null) {
@@ -100,7 +98,56 @@ public final class AppUpdate {
         }
     }
 
-    /** 从 "1.3.1_270219" 或 "v1.3.1(48)" 里取出版本序号里的大数字段，粗略比较。 */
+    /**
+     * 判断远端版本是否比本地新。
+     *
+     * 版本串形如 "1.3.1_270219"：下划线后面那串是构建号（会一直变大），不能拿来比；
+     * 只比下划线前面的点分数字（1.3.1）。远端格式认不出来时退回用 versionCode 兜底。
+     */
+    static boolean isNewer(String tag, String name, String localName, int localCode) {
+        int[] remote = parseVer(tag);
+        if (remote == null) remote = parseVer(name);
+        int[] local = parseVer(localName);
+        if (remote != null && local != null) return cmp(remote, local) > 0;
+        int remoteCode = parseCode(tag);
+        if (remoteCode <= 0) remoteCode = parseCode(name);
+        return remoteCode > localCode;
+    }
+
+    /** "v1.3.1_270219" → [1,3,1]；解析不出数字返回 null。 */
+    static int[] parseVer(String s) {
+        if (s == null) return null;
+        s = s.trim();
+        int cut = s.indexOf('_');
+        if (cut > 0) s = s.substring(0, cut);
+        if (s.startsWith("v") || s.startsWith("V")) s = s.substring(1);
+        String[] ps = s.split("[^0-9]+");
+        java.util.List<Integer> v = new java.util.ArrayList<>();
+        for (String p : ps) {
+            if (p.isEmpty()) continue;
+            try {
+                v.add(Integer.parseInt(p));
+            } catch (Throwable ignored) { return null; }
+            if (v.size() >= 4) break;
+        }
+        if (v.isEmpty()) return null;
+        int[] out = new int[v.size()];
+        for (int i = 0; i < out.length; i++) out[i] = v.get(i);
+        return out;
+    }
+
+    /** 逐段比较，缺位补 0。 */
+    static int cmp(int[] a, int[] b) {
+        int n = Math.max(a.length, b.length);
+        for (int i = 0; i < n; i++) {
+            int x = i < a.length ? a[i] : 0;
+            int y = i < b.length ? b[i] : 0;
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
+    }
+
+    /** 兜底：取整串里最大的数字段（用于 "build 48" 这类非语义化 tag）。 */
     static int parseCode(String s) {
         if (s == null) return 0;
         int best = 0;
