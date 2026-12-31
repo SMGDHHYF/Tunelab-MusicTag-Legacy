@@ -19,8 +19,8 @@ android {
         // 想上 Android 17（API 37）时，把 compileSdk 和 targetSdk 一起改成 37，
         // 并在 SDK Manager 里装好对应的预览版平台；AGP 版本也要跟着升级。
         targetSdk 37
-        versionCode 41
-        versionName "1.1.7_270129"
+        versionCode 42
+        versionName "1.1.8_270219"
     }
 
     signingConfigs {
@@ -61,5 +61,7 @@ android {
 }
 
 dependencies {
-    // 本项目刻意不依赖 AndroidX / Material，只用系统控件
+    // 插件运行时：QuickJS 引擎（libs/quickjs.jar + jniLibs 里的 .so，已随仓库提供）
+    // 除它之外，本项目刻意不依赖 AndroidX / Material，只用系统控件
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
 }

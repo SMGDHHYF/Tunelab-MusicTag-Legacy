@@ -14,6 +14,9 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 
+import com.tunelab.musictag.plugin.AppUpdate;
+import com.tunelab.musictag.plugin.PluginStore;
+
 public class SettingsActivity extends Activity {
 
     private static final int REQ_TREE = 21;
@@ -108,7 +111,83 @@ public class SettingsActivity extends Activity {
                         ? "共 " + Changelog.ENTRIES.length + " 个版本 · 当前 " + versionName()
                         : "当前 " + versionName());
 
+        findViewById(R.id.row_plugins).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, PluginsActivity.class));
+            }
+        });
+
+        final android.widget.Switch skip = (android.widget.Switch) findViewById(R.id.switch_skip_short);
+        skip.setChecked(prefs.getBoolean("skip_short", true));
+        findViewById(R.id.row_skip_short).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                skip.setChecked(!skip.isChecked());
+            }
+        });
+        skip.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
+                prefs.edit().putBoolean("skip_short", on).apply();
+                DeviceAudio.invalidate();
+                MusicLibrary.invalidate();
+            }
+        });
+
+        findViewById(R.id.row_update).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkUpdate();
+            }
+        });
+
         refresh();
+    }
+
+    private void checkUpdate() {
+        final TextView value = (TextView) findViewById(R.id.update_value);
+        value.setText("正在检查…");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final AppUpdate.Result r = AppUpdate.check(SettingsActivity.this);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        value.setText(r.summary());
+                        showUpdateDialog(r);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void showUpdateDialog(final AppUpdate.Result r) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("当前版本 ").append(r.ok ? versionName() : versionName());
+        if (!r.tag.isEmpty()) sb.append(" · 上游 ").append(r.tag);
+        if (r.error != null && !r.error.isEmpty()) sb.append("\n\n").append(r.error);
+        if (!r.notes.isEmpty()) sb.append("\n\n").append(r.notes);
+
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(r.summary())
+                .setMessage(sb.toString())
+                .setNegativeButton("关闭", null);
+        if (r.newer) {
+            b.setPositiveButton("打开下载页", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface d, int w) {
+                    String url = r.apkUrl.isEmpty() ? r.pageUrl : r.apkUrl;
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (Exception e) {
+                        toast("没有可用的浏览器");
+                    }
+                }
+            });
+        }
+        b.show();
     }
 
     private void showThemeDialog() {
@@ -144,6 +223,12 @@ public class SettingsActivity extends Activity {
 
     private void refresh() {
         ((TextView) findViewById(R.id.theme_value)).setText(themeLabel(Util.themeMode(this)));
+        try {
+            int n = PluginStore.list(this).size();
+            ((TextView) findViewById(R.id.plugin_value)).setText(
+                    n == 0 ? "未安装" : "已安装 " + n + " 个");
+        } catch (Throwable ignored) {
+        }
         String tree = prefs.getString(KEY_TREE, "");
         if (tree.isEmpty()) {
             folderValue.setText("未选择");

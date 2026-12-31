@@ -2,6 +2,7 @@ package com.tunelab.musictag;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.app.PendingIntent;
 import android.graphics.Bitmap;
@@ -17,6 +18,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Build;
 import android.os.Looper;
+
+import com.tunelab.musictag.plugin.PluginManifest;
+import com.tunelab.musictag.plugin.PluginRunner;
+import com.tunelab.musictag.plugin.PluginStore;
+
+import org.json.JSONObject;
 import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -141,6 +148,12 @@ public class EditorActivity extends Activity {
             @Override
             public void onClick(View v) {
                 pickCover();
+            }
+        });
+        findViewById(R.id.btn_act_search).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pluginFetch();
             }
         });
         findViewById(R.id.btn_cover_del).setOnClickListener(new View.OnClickListener() {
@@ -949,6 +962,203 @@ public class EditorActivity extends Activity {
         } catch (Exception e) {
             toast("这个系统不支持授权写入，请用「另存为」");
         }
+    }
+
+    // ------------------------------------------------------------ 插件
+
+    private String errText(Throwable t) {
+        String m = t.getMessage();
+        return m == null || m.isEmpty() ? t.getClass().getSimpleName() : m;
+    }
+
+    private void pluginFetch() {
+        final java.util.List<PluginManifest> list = new java.util.ArrayList<PluginManifest>();
+        for (PluginManifest m : PluginStore.list(this)) {
+            if (PluginStore.enabled(this, m.id) && m.has("searchSongs")) list.add(m);
+        }
+        if (list.isEmpty()) {
+            toast("还没装插件：设置 → 插件 → 导入 ZIP");
+            return;
+        }
+        String[] names = new String[list.size()];
+        for (int i = 0; i < list.size(); i++) names[i] = list.get(i).name;
+        new AlertDialog.Builder(this)
+                .setTitle("用哪个插件搜索")
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        searchWith(list.get(which));
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void searchWith(final PluginManifest m) {
+        final String t = etTitle.getText().toString().trim();
+        final String a = etArtist.getText().toString().trim();
+        final String al = etAlbum.getText().toString().trim();
+        final String kw = (t + " " + a).trim();
+        toast("正在通过 " + m.name + " 搜索…");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject req = new JSONObject();
+                    req.put("keyword", kw);
+                    req.put("title", t);
+                    req.put("artist", a);
+                    req.put("album", al);
+                    req.put("page", 1);
+                    req.put("pageSize", 20);
+                    req.put("config", new JSONObject(PluginStore.config(EditorActivity.this, m.id)));
+                    final java.util.List<PluginRunner.Song> songs =
+                            PluginRunner.parseSongs(PluginRunner.call(EditorActivity.this, m, "searchSongs", req));
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            showSongs(m, songs);
+                        }
+                    });
+                } catch (final Throwable e) {
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            toast("搜索失败：" + errText(e));
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private void showSongs(final PluginManifest m, final java.util.List<PluginRunner.Song> songs) {
+        if (songs.isEmpty()) {
+            toast("这个插件没搜到结果，换个关键词试试");
+            return;
+        }
+        String[] items = new String[songs.size()];
+        for (int i = 0; i < songs.size(); i++) items[i] = songs.get(i).line();
+        new AlertDialog.Builder(this)
+                .setTitle("搜索结果（共 " + songs.size() + " 条）")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        chooseAction(m, songs.get(which));
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void chooseAction(final PluginManifest m, final PluginRunner.Song song) {
+        final java.util.List<String> acts = new java.util.ArrayList<String>();
+        acts.add("套用标签");
+        if (m.has("getLyrics")) acts.add("取歌词");
+        if (m.has("searchCovers")) acts.add("取封面");
+        new AlertDialog.Builder(this)
+                .setTitle(song.line())
+                .setItems(acts.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        String a = acts.get(which);
+                        if ("套用标签".equals(a)) applyTags(song);
+                        else if ("取歌词".equals(a)) fetchLyrics(m, song);
+                        else fetchCover(m, song);
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void applyTags(PluginRunner.Song song) {
+        if (!song.title.isEmpty()) etTitle.setText(song.title);
+        if (!song.artist.isEmpty()) etArtist.setText(song.artist);
+        if (!song.album.isEmpty()) etAlbum.setText(song.album);
+        if (!song.year.isEmpty()) etYear.setText(song.year);
+        if (!song.track.isEmpty()) etTrack.setText(song.track);
+        toast("已套用标签，记得保存");
+    }
+
+    private JSONObject baseReq(final PluginManifest m, final PluginRunner.Song song) throws Exception {
+        JSONObject req = new JSONObject();
+        req.put("id", song.id);
+        req.put("keyword", (song.title + " " + song.artist).trim());
+        req.put("title", song.title);
+        req.put("artist", song.artist);
+        req.put("album", song.album);
+        req.put("config", new JSONObject(PluginStore.config(this, m.id)));
+        return req;
+    }
+
+    private void fetchLyrics(final PluginManifest m, final PluginRunner.Song song) {
+        toast("正在取歌词…");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final String lrc = PluginRunner.parseLyrics(
+                            PluginRunner.call(EditorActivity.this, m, "getLyrics", baseReq(m, song))).lrc;
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (lrc.isEmpty()) toast("这个插件没给歌词");
+                            else {
+                                etLyrics.setText(lrc);
+                                lyricCount.setText(statsText(lrc));
+                                toast("已套用歌词，记得保存");
+                            }
+                        }
+                    });
+                } catch (final Throwable e) {
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            toast("取歌词失败：" + errText(e));
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private void fetchCover(final PluginManifest m, final PluginRunner.Song song) {
+        toast("正在取封面…");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String url = song.coverUrl;
+                    if (url.isEmpty()) {
+                        java.util.List<String> urls = PluginRunner.parseCovers(
+                                PluginRunner.call(EditorActivity.this, m, "searchCovers", baseReq(m, song)));
+                        if (!urls.isEmpty()) url = urls.get(0);
+                    }
+                    final byte[] bytes = url.isEmpty() ? null
+                            : PluginRunner.download(EditorActivity.this, url, m.id);
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (bytes == null || bytes.length == 0) {
+                                toast("这个插件没给封面");
+                                return;
+                            }
+                            tag.cover = bytes;
+                            coverBmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                            showCover();
+                            toast("已套用封面，保存后写入文件");
+                        }
+                    });
+                } catch (final Throwable e) {
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            toast("取封面失败：" + errText(e));
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     private void toast(String s) {

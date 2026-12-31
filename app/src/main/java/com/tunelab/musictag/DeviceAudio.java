@@ -39,8 +39,19 @@ public class DeviceAudio {
         void onError(Exception e);
     }
 
-    /** 太短的多半是铃声、提示音，不列。 */
+    /** 太短的多半是铃声、提示音；默认跳过，可在设置里关掉这个过滤。 */
     public static final long MIN_DURATION = 60 * 1000L;
+
+    /** 当前生效的最短时长：设置里关掉「不扫描 60 秒以下音频」时返回 0。 */
+    public static long minDuration(android.content.Context ctx) {
+        try {
+            boolean skip = ctx.getSharedPreferences("app", android.content.Context.MODE_PRIVATE)
+                    .getBoolean("skip_short", true);
+            return skip ? MIN_DURATION : 0L;
+        } catch (Throwable t) {
+            return MIN_DURATION;
+        }
+    }
     public static final int MAX_ITEMS = 3000;
 
     private static final List<Item> cache = new ArrayList<Item>();
@@ -91,7 +102,7 @@ public class DeviceAudio {
                     };
                     String where = "(" + MediaStore.Audio.Media.IS_MUSIC + " IS NULL OR "
                             + MediaStore.Audio.Media.IS_MUSIC + "!=0) AND "
-                            + MediaStore.Audio.Media.DURATION + ">=" + MIN_DURATION;
+                            + MediaStore.Audio.Media.DURATION + ">=" + minDuration(ctx);
                     c = ctx.getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                             proj, where, null, null);
                     if (c != null) {

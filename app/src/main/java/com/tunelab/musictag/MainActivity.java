@@ -70,7 +70,8 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         Util.systemBars(this);
         prefs = getSharedPreferences("app", MODE_PRIVATE);
-        flat = prefs.getBoolean("flat", false);
+        // 默认进「音乐库」（按系统媒体库列歌），需要逐目录翻文件时再点「选择目录」
+        flat = prefs.getBoolean("flat", true);
 
         container = (FrameLayout) findViewById(R.id.content_container);
         pageSongs = getLayoutInflater().inflate(R.layout.tab_songs, container, false);
@@ -376,7 +377,7 @@ public class MainActivity extends Activity {
             });
             if (list.isEmpty()) {
                 songsEmpty.setText(searchKw.trim().isEmpty()
-                        ? "没找到时长超过 1 分钟的音乐文件"
+                        ? "音乐库里没有找到歌曲。可以在设置里关掉「不扫描 60 秒以下音频」，或点「选择目录」指定文件夹。"
                         : "未找到与此名称相关的文件");
                 songsEmpty.setVisibility(View.VISIBLE);
             }
@@ -409,7 +410,7 @@ public class MainActivity extends Activity {
                         if (token != deviceToken) return;
                         libraryTitle.setText("全部歌曲 · " + total + " 首");
                         if (total == 0) {
-                            songsEmpty.setText("没找到时长超过 1 分钟的音乐文件。可以点「选择文件夹」指定目录。");
+                            songsEmpty.setText("音乐库里没有找到歌曲。可以在设置里关掉「不扫描 60 秒以下音频」，或点「选择目录」指定文件夹。");
                             songsEmpty.setVisibility(View.VISIBLE);
                         }
                         if (!searchKw.trim().isEmpty()) renderDeviceSongs();
