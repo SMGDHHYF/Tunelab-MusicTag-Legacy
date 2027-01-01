@@ -1095,6 +1095,11 @@ public class EditorActivity extends Activity {
     }
 
     private void searchWith(final PluginManifest m) {
+        // 插件页关掉的插件，这里一律不准用
+        if (!PluginStore.enabled(this, m.id)) {
+            toast("「" + m.name + "」已经在插件页关掉了，重新打开后再试");
+            return;
+        }
         final String t = etTitle.getText().toString().trim();
         final String a = etArtist.getText().toString().trim();
         final String al = etAlbum.getText().toString().trim();
