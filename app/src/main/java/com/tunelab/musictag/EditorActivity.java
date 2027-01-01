@@ -1289,6 +1289,21 @@ public class EditorActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Util.syncTheme(this);
+        refreshPluginEntry();
+    }
+
+    /** 没装插件时编辑器里不出现插件入口，装了才显示。 */
+    private void refreshPluginEntry() {
+        View btn = findViewById(R.id.btn_plugin_fetch);
+        if (btn == null) return;
+        boolean has = false;
+        try {
+            java.util.List<PluginManifest> list = PluginStore.list(this);
+            for (int i = 0; i < list.size(); i++) {
+                if (PluginStore.enabled(this, list.get(i).id)) { has = true; break; }
+            }
+        } catch (Throwable ignored) { }
+        btn.setVisibility(has ? View.VISIBLE : View.GONE);
     }
 
 
