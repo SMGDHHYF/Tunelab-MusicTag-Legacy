@@ -44,6 +44,7 @@ import java.util.Arrays;
 
 public class EditorActivity extends Activity {
 
+    private static final int REQ_ONLINE = 25;
     private static final int REQ_COVER = 21;
     private static final int REQ_IMPORT_LRC = 22;
     private static final int REQ_SAVE_AS = 23;
@@ -150,12 +151,34 @@ public class EditorActivity extends Activity {
                 pickCover();
             }
         });
+        findViewById(R.id.btn_cover_search).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openOnline("cover");
+            }
+        });
+        findViewById(R.id.btn_lyric_search).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openOnline("lyric");
+            }
+        });
+
         findViewById(R.id.btn_act_search).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                pluginFetch();
+                openOnline();
             }
         });
+        View pluginBtn = findViewById(R.id.btn_plugin_fetch);
+        if (pluginBtn != null) {
+            pluginBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    pluginFetch();
+                }
+            });
+        }
         findViewById(R.id.btn_cover_del).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -701,6 +724,10 @@ public class EditorActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_ONLINE) {
+            if (resultCode == RESULT_OK && data != null) applyOnline(data);
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_WRITE_ACCESS) {
             if (resultCode == RESULT_OK) writeTo(uri, false);
@@ -969,6 +996,79 @@ public class EditorActivity extends Activity {
     private String errText(Throwable t) {
         String m = t.getMessage();
         return m == null || m.isEmpty() ? t.getClass().getSimpleName() : m;
+    }
+
+    private void applyOnline(Intent data) {
+        String title = data.getStringExtra("title");
+        String artist = data.getStringExtra("artist");
+        String album = data.getStringExtra("album");
+        String year = data.getStringExtra("year");
+        String track = data.getStringExtra("track");
+        String lyric = data.getStringExtra("lyric");
+        boolean scrolling = data.getBooleanExtra("scrolling", false);
+        int wordLines = data.getIntExtra("wordLines", 0);
+        byte[] cov = data.getByteArrayExtra("cover");
+        final String field = data.getStringExtra("field") == null ? "" : data.getStringExtra("field");
+        final String wordNote = scrolling && wordLines > 0 ? "（逐字滚动 " + wordLines + " 句）" : "";
+
+        if (wantField(field, "title") && title != null && !title.isEmpty()) etTitle.setText(title);
+        if (wantField(field, "artist") && artist != null && !artist.isEmpty()) etArtist.setText(artist);
+        if (wantField(field, "album") && album != null && !album.isEmpty()) etAlbum.setText(album);
+        if (wantField(field, "year") && year != null && !year.isEmpty()) etYear.setText(year);
+        if (wantField(field, "track") && track != null && !track.isEmpty()) etTrack.setText(track);
+
+        if (wantField(field, "cover") && cov != null && cov.length > 0) {
+            Bitmap b = decodeCover(cov);
+            if (b != null) {
+                coverBmp = b;
+                tag.cover = cov;
+                tag.coverMime = "image/jpeg";
+                showCover();
+            }
+        }
+        final String lyr = lyric == null ? "" : lyric.trim();
+        String cur = etLyrics.getText().toString().trim();
+        if (!wantField(field, "lyric")) {
+            toast("已填入对应信息，确认后保存");
+        } else if (lyr.isEmpty()) {
+            toast(field.isEmpty() || "all".equals(field) ? "标签已填入（这首没有歌词）" : "这首没有可填的歌词");
+        } else if (cur.isEmpty() || cur.equals(lyr)) {
+            etLyrics.setText(LrcUtil.tidy(lyr));
+            toast("歌词已填入" + wordNote + "，确认后保存");
+        } else {
+            new AlertDialog.Builder(this)
+                    .setTitle("替换现有歌词？")
+                    .setMessage("这个文件里已经有歌词，要用在线歌词覆盖吗？")
+                    .setPositiveButton("覆盖", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int w) {
+                            etLyrics.setText(LrcUtil.tidy(lyr));
+                            toast("已替换为在线歌词" + wordNote + "，确认后保存");
+                        }
+                    })
+                    .setNegativeButton("保留原歌词", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int w) {
+                            toast("标签已填入，歌词保留原样");
+                        }
+                    })
+                    .show();
+        }
+    }
+
+    private void openOnline() {
+        openOnline("all");
+    }
+
+    private void openOnline(String target) {
+        String q = etTitle.getText().toString().trim();
+        if (q.isEmpty()) q = Util.baseName(displayName);
+        String artist = etArtist.getText().toString().trim();
+        Intent i = new Intent(this, OnlineActivity.class);
+        i.putExtra("query", artist.isEmpty() ? q : q + " " + artist);
+        i.putExtra("artist", artist);
+        i.putExtra("field", target);
+        startActivityForResult(i, REQ_ONLINE);
     }
 
     private void pluginFetch() {
