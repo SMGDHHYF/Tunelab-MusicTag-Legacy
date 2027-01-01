@@ -79,7 +79,7 @@ public final class PluginRunner {
             throws Exception {
         if (!isAllowed(fn)) throw new IllegalArgumentException("不支持的能力：" + fn);
         final String script = PluginStore.script(m);
-        final PluginHost hostObj = new PluginHost(ctx, m.id);
+        final PluginHost hostObj = new PluginHostImpl(ctx, m.id);
         final String args = req == null ? "{}" : req.toString();
 
         ExecutorService ex = Executors.newSingleThreadExecutor();
@@ -256,7 +256,7 @@ public final class PluginRunner {
 
     /** 下载封面字节（宿主代劳，插件只给 URL）。 */
     public static byte[] download(Context ctx, String url, String pluginId) throws Exception {
-        String b64 = new PluginHost(ctx, pluginId == null ? "host" : pluginId)
+        String b64 = new PluginHostImpl(ctx, pluginId == null ? "host" : pluginId)
                 .httpGetBase64(url, "{}");
         return android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
     }
