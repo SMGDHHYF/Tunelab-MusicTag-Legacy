@@ -170,15 +170,6 @@ public class EditorActivity extends Activity {
                 openOnline();
             }
         });
-        View pluginBtn = findViewById(R.id.btn_plugin_fetch);
-        if (pluginBtn != null) {
-            pluginBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    pluginFetch();
-                }
-            });
-        }
         findViewById(R.id.btn_cover_del).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1071,29 +1062,6 @@ public class EditorActivity extends Activity {
         startActivityForResult(i, REQ_ONLINE);
     }
 
-    private void pluginFetch() {
-        final java.util.List<PluginManifest> list = new java.util.ArrayList<PluginManifest>();
-        for (PluginManifest m : PluginStore.list(this)) {
-            if (PluginStore.enabled(this, m.id) && m.has("searchSongs")) list.add(m);
-        }
-        if (list.isEmpty()) {
-            toast("还没装插件：设置 → 插件 → 导入 ZIP");
-            return;
-        }
-        String[] names = new String[list.size()];
-        for (int i = 0; i < list.size(); i++) names[i] = list.get(i).name;
-        new AlertDialog.Builder(this)
-                .setTitle("用哪个插件搜索")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        searchWith(list.get(which));
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
     private void searchWith(final PluginManifest m) {
         // 插件页关掉的插件，这里一律不准用
         if (!PluginStore.enabled(this, m.id)) {
@@ -1294,21 +1262,6 @@ public class EditorActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Util.syncTheme(this);
-        refreshPluginEntry();
-    }
-
-    /** 没装插件时编辑器里不出现插件入口，装了才显示。 */
-    private void refreshPluginEntry() {
-        View btn = findViewById(R.id.btn_plugin_fetch);
-        if (btn == null) return;
-        boolean has = false;
-        try {
-            java.util.List<PluginManifest> list = PluginStore.list(this);
-            for (int i = 0; i < list.size(); i++) {
-                if (PluginStore.enabled(this, list.get(i).id)) { has = true; break; }
-            }
-        } catch (Throwable ignored) { }
-        btn.setVisibility(has ? View.VISIBLE : View.GONE);
     }
 
 
