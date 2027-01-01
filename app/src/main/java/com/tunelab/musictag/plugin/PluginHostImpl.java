@@ -245,4 +245,39 @@ public final class PluginHostImpl implements PluginHost {
             return "";
         }
     }
+
+    // ---- 酷狗 KRC（逐字歌词） ----
+
+    private static final byte[] KRC_KEY = {
+            0x40, 0x47, 0x61, 0x77, 0x5e, 0x32, 0x74, 0x47,
+            0x51, 0x36, 0x31, 0x2d, (byte) 0xce, (byte) 0xd2, 0x6e, 0x69
+    };
+
+    @Override
+    public String decodeKrc(String base64Text) {
+        try {
+            byte[] raw = android.util.Base64.decode(base64Text == null ? "" : base64Text, android.util.Base64.DEFAULT);
+            if (raw.length <= 4) return "";
+            int n = raw.length - 4;
+            byte[] body = new byte[n];
+            for (int i = 0; i < n; i++) body[i] = (byte) (raw[i + 4] ^ KRC_KEY[i % KRC_KEY.length]);
+
+            java.util.zip.Inflater inf = new java.util.zip.Inflater();
+            inf.setInput(body);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            try {
+                while (!inf.finished()) {
+                    int got = inf.inflate(buf);
+                    if (got <= 0) break;
+                    bo.write(buf, 0, got);
+                }
+            } finally {
+                inf.end();
+            }
+            return new String(bo.toByteArray(), "UTF-8");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
 }

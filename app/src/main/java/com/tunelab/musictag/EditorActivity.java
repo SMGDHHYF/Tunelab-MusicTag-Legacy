@@ -44,6 +44,10 @@ import java.util.Arrays;
 
 public class EditorActivity extends Activity {
 
+    /** 外部播放器调起编辑页用的 action */
+    public static final String ACTION_EDIT_TAG = "com.tunelab.musictag.action.EDIT_TAG";
+    private boolean externalEdit = false;
+
     private static final int REQ_ONLINE = 25;
     private static final int REQ_COVER = 21;
     private static final int REQ_IMPORT_LRC = 22;
@@ -82,7 +86,18 @@ public class EditorActivity extends Activity {
         setContentView(R.layout.activity_editor);
         Util.systemBars(this);
 
+        // 外部编辑接入：别的播放器/文件管理器丢过来的音频，编辑完把结果还回去
+        String act = getIntent().getAction() == null ? "" : getIntent().getAction();
+        externalEdit = ACTION_EDIT_TAG.equals(act)
+                || Intent.ACTION_EDIT.equals(act)
+                || Intent.ACTION_VIEW.equals(act)
+                || Intent.ACTION_SEND.equals(act);
+
         uri = getIntent().getData();
+        if (uri == null && Intent.ACTION_SEND.equals(act)) {
+            Object extra = getIntent().getParcelableExtra(Intent.EXTRA_STREAM);
+            if (extra instanceof Uri) uri = (Uri) extra;
+        }
         String n = getIntent().getStringExtra("name");
         if (n != null && !n.isEmpty()) displayName = n;
 
@@ -934,6 +949,11 @@ public class EditorActivity extends Activity {
                                 displayName = Util.queryName(EditorActivity.this, target);
                                 ((TextView) findViewById(R.id.title_text)).setText(displayName);
                                 ((TextView) findViewById(R.id.file_name)).setText(displayName);
+                            }
+                            if (externalEdit) {
+                                setResult(Activity.RESULT_OK, new Intent().setData(uri));
+                                finish();
+                                return;
                             }
                             releasePlayer();
                             preparePlayer();

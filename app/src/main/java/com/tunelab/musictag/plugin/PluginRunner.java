@@ -60,6 +60,7 @@ public final class PluginRunner {
             "    decodeText: function(t){ return __h.base64Decode(String(t)); }\n" +
             "  },\n" +
             "  crypto: { md5: function(t){ return __h.md5(String(t)); } },\n" +
+            "  krc: { decode: function(b){ return __h.decodeKrc(String(b)); } },\n" +
             "  app: {\n" +
             "    info: function(){ return { name: 'Tunelab MusicTag', versionName: __h.version() }; },\n" +
             "    userAgent: function(){ return __h.userAgent(); }\n" +

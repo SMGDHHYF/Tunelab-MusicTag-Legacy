@@ -386,8 +386,9 @@ public class OnlineActivity extends Activity {
                         data.putExtra("year", s.year == null ? "" : s.year);
                         data.putExtra("track", s.track == null ? "" : s.track);
                         data.putExtra("lyric", lyr);
-                        data.putExtra("scrolling", false);
-                        data.putExtra("wordLines", 0);
+                        int wl = LrcUtil.countWordLines(lyr);
+                        data.putExtra("scrolling", wl > 0);
+                        data.putExtra("wordLines", wl);
                         data.putExtra("cover", cov);
                         setResult(RESULT_OK, data);
                         finish();

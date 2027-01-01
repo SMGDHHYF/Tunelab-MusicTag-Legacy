@@ -36,4 +36,7 @@ public interface PluginHost {
     String base64Decode(String text);
 
     String md5(String text);
+
+    /** 解密酷狗 KRC（去 4 字节头 + XOR + zlib 解压），返回 KRC 文本。 */
+    String decodeKrc(String base64);
 }
