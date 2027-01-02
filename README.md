@@ -4,9 +4,18 @@
 
 包名 `com.tunelab.musictag` · minSdk 21（Android 5.0）· compileSdk 35 / targetSdk 37
 
-当前版本 **1.1.8_270219**（versionCode 42）
+当前版本 **1.1.8_270219**（versionCode 51）
 
 > 本仓库为开源版本，不含任何第三方音乐平台接口。需要在线补标签 / 歌词 / 封面时，装一个[插件](https://github.com/SMGDHHYF/Tunelab-MusicTag-Plugins)；不装插件时除「检测更新」外不发起任何网络请求。
+
+## 下载
+
+| 分支 | 适用设备 | 下载 |
+| --- | --- | --- |
+| **兼容版（本仓库）** | Android 5.0 及以上（minSdk 21） | [Releases](https://github.com/SMGDHHYF/Tunelab-MusicTag-Legacy/releases) |
+| 主线（Compose + COUI-Kit） | Android 12 及以上（minSdk 31） | [Tunelab-MusicTag Releases](https://github.com/SMGDHHYF/Tunelab-MusicTag/releases) |
+
+安卓 12 及以上建议直接装主线；12 以下只能装本仓库的兼容版。两个分支同一个 `applicationId`，不要装在同一台设备上。
 
 ## 与主线的区别
 
