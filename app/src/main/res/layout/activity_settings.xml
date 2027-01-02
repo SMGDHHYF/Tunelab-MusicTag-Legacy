@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 设置页：与主线（COUI）一致的卡片分组样式——圆角卡片、行内左右分栏、行间细分割线 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -46,370 +47,346 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="16dp">
+            android:paddingLeft="18dp"
+            android:paddingTop="16dp"
+            android:paddingRight="18dp"
+            android:paddingBottom="24dp">
 
-    <LinearLayout
-        android:id="@+id/row_theme"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="20dp"
-        android:paddingTop="16dp"
-        android:paddingRight="18dp"
-        android:paddingBottom="16dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="主题"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/theme_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="跟随系统"
-            android:textColor="@color/text_hint"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:text="›"
-            android:textColor="@color/text_hint"
-            android:textSize="18sp" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="20dp"
-        android:layout_marginTop="22dp"
-        android:text="音乐库"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:id="@+id/row_folder"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="音乐库文件夹"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/folder_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="middle"
-            android:singleLine="true"
-            android:text="未选择"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_clear_cache"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="重新扫描音乐库"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="清掉已缓存的歌曲信息，下次进入歌曲页重新读取"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="20dp"
-        android:layout_marginTop="22dp"
-        android:text="数据"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:id="@+id/row_clear_recent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="清空最近记录"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="删除「最近编辑」和「最近歌词」列表，不影响文件"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="20dp"
-        android:layout_marginTop="22dp"
-        android:text="关于"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:id="@+id/row_about"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="音笺"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/version_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="1.0.0_261211"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
-    <LinearLayout
-        android:id="@+id/row_changelog"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="更新日志"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/changelog_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="看看每个版本都改了什么"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_crash"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="崩溃日志"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/crash_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="没有记录"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_plugins"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="20dp"
-        android:paddingTop="16dp"
-        android:paddingRight="18dp"
-        android:paddingBottom="16dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="插件"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/plugin_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="未安装"
-            android:textColor="@color/text_hint"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:text="›"
-            android:textColor="@color/text_hint"
-            android:textSize="18sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/row_skip_short"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="18dp"
-        android:paddingBottom="14dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
+            <!-- 分组一：外观与音乐库 -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="不扫描 60 秒以下音频"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
+                android:layout_marginLeft="6dp"
+                android:layout_marginBottom="8dp"
+                android:text="外观与音乐库"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="关闭后铃声、提示音等短音频也会出现在音乐库里"
-                android:textColor="@color/text_hint"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:background="@drawable/bg_settings_card"
+                android:orientation="vertical">
 
-        <Switch
-            android:id="@+id/switch_skip_short"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/row_theme"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
 
-    <LinearLayout
-        android:id="@+id/row_update"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_nav_item"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="14dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="14dp">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="检测更新"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="主题" />
 
-        <TextView
-            android:id="@+id/update_value"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="从 GitHub Releases 读取最新版本"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-    </LinearLayout>
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="跟随系统 / 浅色 / 深色" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/theme_value"
+                        style="@style/SettingsRowValue"
+                        android:text="跟随系统" />
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_skip_short"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="不扫描 60 秒以下音频" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="过滤铃声、提示音等短音频" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_skip_short"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_plugins"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="插件" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="导入 ZIP 或在线订阅，扩展找标签 / 歌词 / 封面" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/plugin_value"
+                        style="@style/SettingsRowValue"
+                        android:text="未安装" />
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_folder"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="音乐库文件夹" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="指定后只扫描这些文件夹" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/folder_value"
+                        style="@style/SettingsRowValue"
+                        android:text="全部" />
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 分组二：数据 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:text="数据"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_settings_card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/row_clear_cache"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="清空缓存" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="重新读取歌曲与媒体库，不删除文件" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_clear_recent"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="清空最近记录" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="只清列表，不会删除任何文件" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 分组三：关于与更新 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:text="关于与更新"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_settings_card"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/row_about"
+                    style="@style/SettingsRow">
+
+                    <TextView
+                        style="@style/SettingsRowTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="当前版本" />
+
+                    <TextView
+                        android:id="@+id/version_value"
+                        style="@style/SettingsRowValue"
+                        android:text="1.1.8" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_changelog"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        style="@style/SettingsRowTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="更新日志" />
+
+                    <TextView
+                        android:id="@+id/changelog_value"
+                        style="@style/SettingsRowValue"
+                        android:text="查看" />
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_update"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="检测更新" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="从 GitHub Releases 读取最新版本" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/update_value"
+                        style="@style/SettingsRowValue"
+                        android:text="检查" />
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/SettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/row_crash"
+                    style="@style/SettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="崩溃记录" />
+
+                        <TextView
+                            style="@style/SettingsRowSummary"
+                            android:text="上次异常退出时的信息，可复制反馈" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/crash_value"
+                        style="@style/SettingsRowValue"
+                        android:text="没有记录" />
+
+                    <TextView
+                        style="@style/SettingsRowChevron" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

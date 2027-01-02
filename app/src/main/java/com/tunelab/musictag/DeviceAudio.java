@@ -54,7 +54,12 @@ public class DeviceAudio {
     }
     public static final int MAX_ITEMS = 3000;
 
-    private static final List<Item> cache = new ArrayList<Item>();
+    /**
+     * 快照式缓存：扫描线程只在本地拼好新列表，最后整体换上去。
+     * 以前是直接 clear()/add() 这个共享 ArrayList，UI 线程同时 get(index) 会读到 null，
+     * 表现为从设置回主页时 NullPointerException。这里改成 volatile 引用 + 不可变快照。
+     */
+    private static volatile List<Item> cache = new ArrayList<Item>();
     private static int generation = 0;
 
     public static int generation() {
@@ -77,7 +82,7 @@ public class DeviceAudio {
 
     public static void invalidate() {
         loaded = false;
-        cache.clear();
+        cache = new ArrayList<Item>();
         generation++;
         scannedCount = 0;
     }
@@ -154,15 +159,14 @@ public class DeviceAudio {
                     }
                 });
 
-                cache.clear();
-                for (Item it : out) {
-                    cache.add(it);
-                    l.onItem(it);
-                }
+                // 先整体发布快照，再逐条回调，UI 任何时刻读到的都是完整列表
+                final List<Item> snapshot = Collections.unmodifiableList(new ArrayList<Item>(out));
                 loaded = true;
+                scannedCount = snapshot.size();
                 generation++;
-                scannedCount = cache.size();
-                l.onDone(cache.size());
+                cache = snapshot;
+                for (Item it : snapshot) l.onItem(it);
+                l.onDone(snapshot.size());
             }
         }).start();
     }

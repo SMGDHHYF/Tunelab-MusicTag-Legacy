@@ -33,7 +33,7 @@ public class SettingsActivity extends Activity {
         Util.systemBars(this);
         prefs = getSharedPreferences("app", MODE_PRIVATE);
         folderValue = (TextView) findViewById(R.id.folder_value);
-        ((TextView) findViewById(R.id.version_value)).setText("版本 " + versionName());
+        ((TextView) findViewById(R.id.version_value)).setText(versionName());
 
         findViewById(R.id.row_crash).setOnClickListener(new View.OnClickListener() {
             @Override

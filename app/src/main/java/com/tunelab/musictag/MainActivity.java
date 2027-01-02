@@ -361,6 +361,8 @@ public class MainActivity extends Activity {
         libraryTitle.setText("全部歌曲");
         if (btnUp != null) btnUp.setVisibility(View.VISIBLE);
         if (DeviceAudio.hasCache()) {
+            // 走缓存渲染时先把上一轮扫描的逐条回调作废，避免行重复
+            deviceToken++;
             String key = "dev:" + DeviceAudio.generation() + ":" + searchKw;
             if (key.equals(renderedKey) && songList.getChildCount() > 0) return;
             songList.removeAllViews();
@@ -371,7 +373,9 @@ public class MainActivity extends Activity {
             insertChunked(list.size(), new RowFeeder() {
                 @Override
                 public void row(int index) {
+                    if (index < 0 || index >= list.size()) return;
                     DeviceAudio.Item it = list.get(index);
+                    if (it == null) return;
                     addSongRow(it.title, it.artist, it.album, it.thumb, it.uri, it.name);
                 }
             });
@@ -396,6 +400,7 @@ public class MainActivity extends Activity {
                     @Override
                     public void run() {
                         if (token != deviceToken) return;
+                        if (it == null) return;
                         songsEmpty.setVisibility(View.GONE);
                         addSongRow(it.title, it.artist, it.album, it.thumb, it.uri, it.name);
                     }
@@ -439,6 +444,7 @@ public class MainActivity extends Activity {
         String k = kw.trim().toLowerCase(Locale.getDefault());
         List<DeviceAudio.Item> out = new ArrayList<DeviceAudio.Item>();
         for (DeviceAudio.Item it : all) {
+            if (it == null) continue;
             if (hit(it.title, k) || hit(it.artist, k) || hit(it.album, k) || hit(it.name, k)) out.add(it);
         }
         return out;
