@@ -49,6 +49,7 @@ public class EditorActivity extends Activity {
     private boolean externalEdit = false;
 
     private static final int REQ_ONLINE = 25;
+    private static final int REQ_COVER_SEARCH = 30;
     private static final int REQ_COVER = 21;
     private static final int REQ_IMPORT_LRC = 22;
     private static final int REQ_SAVE_AS = 23;
@@ -169,7 +170,7 @@ public class EditorActivity extends Activity {
         findViewById(R.id.btn_cover_search).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openOnline("cover");
+                openCoverSearch();
             }
         });
         findViewById(R.id.btn_lyric_search).setOnClickListener(new View.OnClickListener() {
@@ -734,6 +735,22 @@ public class EditorActivity extends Activity {
             if (resultCode == RESULT_OK && data != null) applyOnline(data);
             return;
         }
+        if (requestCode == REQ_COVER_SEARCH) {
+            if (resultCode == RESULT_OK && data != null) {
+                byte[] cov = data.getByteArrayExtra("cover");
+                if (cov != null && cov.length > 0) {
+                    Bitmap b = decodeCover(cov);
+                    if (b != null) {
+                        coverBmp = b;
+                        tag.cover = cov;
+                        tag.coverMime = "image/jpeg";
+                        showCover();
+                        toast("封面已替换，确认后保存");
+                    }
+                }
+            }
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_WRITE_ACCESS) {
             if (resultCode == RESULT_OK) writeTo(uri, false);
@@ -1069,6 +1086,21 @@ public class EditorActivity extends Activity {
 
     private void openOnline() {
         openOnline("all");
+    }
+
+    /** 搜封面：直接进封面墙页面，不再绕到在线匹配里取单张 */
+    private void openCoverSearch() {
+        String q = etTitle.getText().toString().trim();
+        if (q.isEmpty()) q = Util.baseName(displayName);
+        String artist = etArtist.getText().toString().trim();
+        Intent i = new Intent(this, CoverSearchActivity.class);
+        i.putExtra("query", q);
+        i.putExtra("artist", artist);
+        try {
+            startActivityForResult(i, REQ_COVER_SEARCH);
+        } catch (Exception ex) {
+            toast("打不开搜索封面");
+        }
     }
 
     private void openOnline(String target) {
